@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SideQuest AI | Pip for macOS</title>
+  <meta name="description" content="Your tabs can wait. Go on a side quest. Pip is a tiny pixel sprout for your Mac that finds real plans happening around you." />
+
+  <!-- =====================================================================
+       GOOGLE ANALYTICS 4 (GA4) SILENT TRACKING
+       Replace 'G-XXXXXXXXXX' below (in 2 places) with your GA4 Measurement ID.
+  ====================================================================== -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ED42JWJJ14"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-ED42JWJJ14', { send_page_view: true });
+  </script>
+
+  <!-- Google Fonts: Space Grotesk and JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            desk: '#EAE3D5',
+            putty: '#F7F3EA',
+            puttyDeep: '#ECE6DA',
+            puttyEdge: '#DDD4C0',
+            ink: '#1C1C1A',
+            tangerine: '#E65A28',
+            sprout: '#95BE86',
+            sproutDark: '#5E9150',
+            sproutLime: '#C9E789',
+            sunny: '#F4C842',
+            crtForest: '#15281D',
+            bubbleBg: '#1B2F22',
+            bubbleBorder: '#314D39'
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Warm cream desk canvas with subtle dot-grid */
+    body {
+      background-color: #EAE3D5;
+      background-image: radial-gradient(#C7BEA9 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: #1C1C1A;
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Crisp pixel rendering for Pip */
+    .pixel-art {
+      image-rendering: pixelated;
+      shape-rendering: crispEdges;
+    }
+
+    /* Tactile 90s Putty-Beige Hardware Chassis */
+    .hardware-chassis {
+      background: #F7F3EA;
+      border: 3px solid #1C1C1A;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -3px 0 #DDD4C0,
+        0 8px 0 #1C1C1A;
+    }
+
+    /* Hardware Card with thick border and chunky offset shadow */
+    .hardware-card {
+      background: #F7F3EA;
+      border: 3px solid #1C1C1A;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+        5px 5px 0 #1C1C1A;
+    }
+
+    /* Recessed CRT Bezel */
+    .crt-bezel {
+      background: #ECE6DA;
+      border: 3px solid #1C1C1A;
+      box-shadow:
+        inset 0 4px 10px rgba(0, 0, 0, 0.22),
+        0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    /* Dark Curved CRT Screen */
+    .crt-screen {
+      position: relative;
+      border: 3px solid #1C1C1A;
+      box-shadow:
+        inset 0 0 38px rgba(0, 0, 0, 0.82),
+        inset 0 0 6px rgba(201, 231, 137, 0.14);
+      transition: background 0.35s ease, filter 0.15s ease;
+    }
+
+    /* 3 CRT Phosphor Tint Modes */
+    .crt-mode-forest {
+      background:
+        radial-gradient(circle at 22% 24%, rgba(149, 190, 134, 0.22), transparent 54%),
+        radial-gradient(circle at 82% 80%, rgba(201, 231, 137, 0.12), transparent 48%),
+        linear-gradient(155deg, #15281D 0%, #0D1811 65%, #182E21 100%);
+    }
+    .crt-mode-amber {
+      background:
+        radial-gradient(circle at 22% 24%, rgba(230, 90, 40, 0.22), transparent 54%),
+        radial-gradient(circle at 82% 80%, rgba(244, 200, 66, 0.14), transparent 48%),
+        linear-gradient(155deg, #261B12 0%, #17100A 65%, #2B1E14 100%);
+    }
+    .crt-mode-mint {
+      background:
+        radial-gradient(circle at 22% 24%, rgba(94, 212, 188, 0.2), transparent 54%),
+        radial-gradient(circle at 82% 80%, rgba(149, 235, 218, 0.12), transparent 48%),
+        linear-gradient(155deg, #132624 0%, #0B1716 65%, #162E2B 100%);
+    }
+
+    /* Subtle CRT Scanline Overlay */
+    .crt-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.18) 3px,
+        rgba(0, 0, 0, 0.18) 4px
+      );
+      border-radius: inherit;
+      z-index: 20;
+    }
+
+    /* Brief CRT Power Blink */
+    .crt-flicker {
+      filter: brightness(0.45);
+    }
+
+    /* Glowing Green Power LED */
+    .pwr-led {
+      background-color: #4ADE80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .pwr-led-off {
+      background-color: #1F4E30;
+      box-shadow: none;
+    }
+
+    /* Chunky 3D Burnt-Orange Mechanical Keycap */
+    .keycap-orange {
+      background: #E65A28;
+      color: #FFFDF9;
+      border: 3px solid #1C1C1A;
+      border-radius: 11px;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.3),
+        0 4px 0 #1C1C1A;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      user-select: none;
+    }
+    .keycap-orange:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+    .keycap-orange:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.22),
+        0 1px 0 #1C1C1A;
+    }
+
+    /* Putty Mechanical Keycap (POKE PIP) */
+    .keycap-putty {
+      background: #F7F3EA;
+      color: #1C1C1A;
+      border: 3px solid #1C1C1A;
+      border-radius: 10px;
+      box-shadow:
+        inset 0 2px 0 #FFFFFF,
+        0 4px 0 #1C1C1A;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      user-select: none;
+    }
+    .keycap-putty:hover {
+      transform: translateY(-1px);
+    }
+    .keycap-putty:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 3px rgba(0, 0, 0, 0.16),
+        0 1px 0 #1C1C1A;
+    }
+
+    /* Retro Notepad Card */
+    .memo-card {
+      background: #F7F3EA;
+      border: 3px solid #1C1C1A;
+      box-shadow: 6px 6px 0 #1C1C1A;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        rgba(149, 190, 134, 0.24) 28px
+      );
+    }
+
+    /* Slapped-on Retro Sticker */
+    .retro-sticker {
+      border: 3px solid #1C1C1A;
+      box-shadow: 3px 3px 0 #1C1C1A;
+      user-select: none;
+    }
+
+    /* Pip Animations */
+    @keyframes pipIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes pipHop {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      30% { transform: translateY(-14px) scale(0.94, 1.08); }
+      60% { transform: translateY(0) scale(1.08, 0.92); }
+      80% { transform: translateY(-4px) scale(0.99, 1.02); }
+    }
+    @keyframes pipWobble {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      20% { transform: rotate(-9deg) translateY(-4px); }
+      45% { transform: rotate(8deg) translateY(-2px); }
+      70% { transform: rotate(-5deg) translateY(-1px); }
+    }
+    .pip-idle { animation: pipIdle 2.8s ease-in-out infinite; }
+    .pip-hop { animation: pipHop 0.56s ease-out; }
+    .pip-wobble { animation: pipWobble 0.52s ease-out; }
+
+    /* Speech Bubble Pop */
+    @keyframes bubbleSwap {
+      0% { opacity: 0.4; transform: translateY(4px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .bubble-swap { animation: bubbleSwap 0.22s ease-out; }
+
+    /* Scroll-triggered sticky bottom dock transition */
+    #sticky-bar {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    #sticky-bar.is-hidden {
+      transform: translateY(140%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #sticky-bar.is-visible {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sunny selection:text-ink pb-28">
+
+  <!-- =====================================================================
+       1. MINIMAL TOP HEADER BAR
+  ====================================================================== -->
+  <header class="max-w-[1100px] mx-auto px-4 sm:px-6 pt-5 pb-4 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <!-- Mini Pixel Pip Icon -->
+      <svg class="pixel-art shrink-0" width="26" height="26" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="8" y="0" width="2" height="1" fill="#1B221E"/>
+        <rect x="7" y="1" width="2" height="2" fill="#5E9150"/>
+        <rect x="4" y="3" width="8" height="1" fill="#1B221E"/>
+        <rect x="3" y="4" width="10" height="8" fill="#95BE86"/>
+        <rect x="2" y="5" width="12" height="6" fill="#95BE86"/>
+        <rect x="2" y="4" width="1" height="1" fill="#1B221E"/>
+        <rect x="13" y="4" width="1" height="1" fill="#1B221E"/>
+        <rect x="1" y="5" width="1" height="6" fill="#1B221E"/>
+        <rect x="14" y="5" width="1" height="6" fill="#1B221E"/>
+        <rect x="2" y="11" width="1" height="1" fill="#1B221E"/>
+        <rect x="13" y="11" width="1" height="1" fill="#1B221E"/>
+        <rect x="3" y="12" width="10" height="1" fill="#1B221E"/>
+        <rect x="4" y="6" width="8" height="4" fill="#FCE6B4"/>
+        <rect x="5" y="7" width="1" height="2" fill="#1B221E"/>
+        <rect x="10" y="7" width="1" height="2" fill="#1B221E"/>
+        <rect x="7" y="9" width="2" height="1" fill="#1B221E"/>
+        <rect x="3" y="9" width="2" height="1" fill="#E88A6E"/>
+        <rect x="11" y="9" width="2" height="1" fill="#E88A6E"/>
+        <rect x="4" y="13" width="2" height="1" fill="#DE8449"/>
+        <rect x="10" y="13" width="2" height="1" fill="#DE8449"/>
+      </svg>
+      <span class="font-display font-bold text-base sm:text-lg tracking-tight text-ink">SideQuest AI</span>
+    </div>
+
+    <div class="inline-flex items-center gap-2 bg-putty border-[3px] border-ink rounded-full px-3.5 py-1 shadow-[3px_3px_0_#1C1C1A]">
+      <span class="w-2 h-2 rounded-full bg-[#4ADE80] border border-ink"></span>
+      <span class="font-mono text-[11px] font-bold tracking-wider text-ink">MACOS BETA &middot; BENGALURU</span>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. SPLIT 2-COLUMN HERO (PITCH LEFT / 90s CRT COMPUTER RIGHT)
+  ====================================================================== -->
+  <main class="max-w-[1100px] mx-auto px-4 sm:px-6 pt-4 sm:pt-8">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-20 sm:mb-24">
+
+      <!-- LEFT COLUMN (Pitch) -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="inline-flex items-center gap-2 bg-putty border-[3px] border-ink rounded-full px-3.5 py-1 shadow-[3px_3px_0_#1C1C1A]">
+          <span class="w-2.5 h-2.5 rounded-full bg-tangerine border border-ink"></span>
+          <span class="font-mono text-[11px] font-bold tracking-wide text-ink">FOR PEOPLE WITH 47 OPEN TABS</span>
+        </div>
+
+        <h1 class="font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.06] text-ink">
+          Your tabs can wait.<br />
+          Go on a <span class="underline decoration-tangerine decoration-[5px] underline-offset-4">side quest.</span>
+        </h1>
+
+        <p class="text-base sm:text-[17px] text-ink/90 leading-relaxed">
+          Every AI tool right now wants you (and me) to optimize our calendars and work harder. Pip is a tiny pixel sprout for your Mac that does the opposite. Give it your base level info once so it learns what you like and what you don't, and it handles running all over the internet to get you going on something fun (apart from running to the office).
+        </p>
+
+        <div class="pt-1">
+          <span class="inline-block bg-putty border-2 border-ink rounded-lg px-3 py-1.5 font-mono text-xs font-semibold text-ink/80 shadow-[3px_3px_0_#1C1C1A] -rotate-1">
+            Free macOS beta &middot; Invites going out in small batches
+          </span>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (#hero-monitor: 90s Retro CRT Computer) -->
+      <div id="hero-monitor" class="lg:col-span-7">
+        <div class="hardware-chassis rounded-[28px] p-4 sm:p-5 relative">
+
+          <!-- Tilted Yellow Sticker on top-right corner -->
+          <div class="retro-sticker absolute -top-4 right-4 sm:right-6 bg-sunny text-ink font-mono text-[11px] font-bold px-3 py-1 rounded-sm rotate-2 z-30">
+            made in blr ✌️
+          </div>
+
+          <!-- Top Chassis Strip -->
+          <div class="flex items-center justify-between px-1 pb-2.5">
+            <span class="font-mono text-[11px] font-bold tracking-widest text-ink/80">SIDEQUEST CRT-96</span>
+            <span class="font-mono text-[10px] sm:text-[11px] font-bold tracking-wider text-ink/65 mr-20 sm:mr-24">CLICK PIP TO SAY HI</span>
+          </div>
+
+          <!-- Recessed Dark CRT Screen -->
+          <div class="crt-bezel rounded-[20px] p-2.5 sm:p-3">
+            <div id="crt-screen" class="crt-screen crt-mode-forest rounded-[14px] min-h-[280px] sm:min-h-[300px] p-4 sm:p-5 flex flex-col justify-between overflow-hidden">
+
+              <!-- Minimal Desktop Status Row -->
+              <div class="relative z-10 flex items-center justify-between font-mono text-[10px] text-white/50 pb-2 border-b border-white/10">
+                <span>macOS Desktop</span>
+                <span id="crt-mode-label" class="text-sproutLime/85">FOREST GREEN</span>
+              </div>
+
+              <!-- Curiosity-First Teaser Card + Interactive Pip -->
+              <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 pt-4">
+
+                <!-- Dark-Green Floating App Bubble (inspired by Pip's real UI) -->
+                <div class="w-full sm:max-w-[265px] bg-bubbleBg border-2 border-bubbleBorder rounded-[18px] p-4 shadow-xl">
+                  <div class="flex items-center gap-2 mb-2.5">
+                    <span class="inline-flex gap-1" aria-hidden="true">
+                      <span class="w-1.5 h-1.5 bg-sproutLime inline-block"></span>
+                      <span class="w-1.5 h-1.5 bg-sproutLime inline-block"></span>
+                      <span class="w-1.5 h-1.5 bg-sproutLime inline-block"></span>
+                    </span>
+                    <span class="font-mono text-[10px] font-bold tracking-widest text-white/80">PIP</span>
+                  </div>
+
+                  <p class="font-display font-bold text-xl text-[#F5F7F2] leading-snug mb-1">
+                    Psst. Side quest?
+                  </p>
+                  <p class="text-sm text-white/75 mb-3.5">
+                    Your tabs can wait.
+                  </p>
+
+                  <!-- Glowing Lime Pill + Subtle Later Link -->
+                  <div class="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onclick="handleTeaserClick()"
+                      class="inline-flex items-center gap-1.5 bg-sproutLime/15 hover:bg-sproutLime/25 border border-sproutLime/50 rounded-full px-3 py-1 transition-colors cursor-pointer"
+                    >
+                      <span class="font-mono text-[11px] font-semibold text-sproutLime">&#9679; 3 hidden picks ready...</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="handleLaterClick()"
+                      class="font-mono text-[11px] text-white/45 hover:text-white/80 transition-colors cursor-pointer"
+                    >
+                      Later
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right Side inside CRT: Speech Bubble + Pixel Pip -->
+                <div class="flex flex-col items-end gap-2 self-end w-full sm:w-auto">
+                  <div
+                    id="pip-speech-bubble"
+                    class="max-w-[215px] bg-putty text-ink border-2 border-ink rounded-xl px-3 py-2 font-mono text-[11px] font-semibold leading-snug shadow-[3px_3px_0_#000]"
+                  >
+                    Hey. Close the spreadsheet.
+                  </div>
+
+                  <button
+                    type="button"
+                    id="pip-sprite-btn"
+                    onclick="handlePokePip('screen_sprite')"
+                    class="pip-idle shrink-0 focus:outline-none cursor-pointer"
+                    title="Poke Pip"
+                    aria-label="Poke Pip mascot"
+                  >
+                    <svg class="pixel-art" width="76" height="76" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                      <!-- Leaf Stem -->
+                      <rect x="8" y="0" width="2" height="1" fill="#1B221E"/>
+                      <rect x="7" y="1" width="2" height="1" fill="#1B221E"/>
+                      <rect x="7" y="2" width="3" height="1" fill="#5E9150"/>
+                      <rect x="9" y="1" width="1" height="2" fill="#1B221E"/>
+                      <!-- Outer Outline Top -->
+                      <rect x="4" y="3" width="8" height="1" fill="#1B221E"/>
+                      <!-- Light-Green Body -->
+                      <rect x="3" y="4" width="10" height="1" fill="#95BE86"/>
+                      <rect x="2" y="5" width="12" height="6" fill="#95BE86"/>
+                      <rect x="3" y="11" width="10" height="1" fill="#95BE86"/>
+                      <!-- Outer Outline Sides & Bottom -->
+                      <rect x="2" y="4" width="1" height="1" fill="#1B221E"/>
+                      <rect x="13" y="4" width="1" height="1" fill="#1B221E"/>
+                      <rect x="1" y="5" width="1" height="6" fill="#1B221E"/>
+                      <rect x="14" y="5" width="1" height="6" fill="#1B221E"/>
+                      <rect x="2" y="11" width="1" height="1" fill="#1B221E"/>
+                      <rect x="13" y="11" width="1" height="1" fill="#1B221E"/>
+                      <rect x="3" y="12" width="10" height="1" fill="#1B221E"/>
+                      <!-- Cream Face -->
+                      <rect x="4" y="6" width="8" height="4" fill="#FCE6B4"/>
+                      <!-- Peach Blush -->
+                      <rect x="3" y="9" width="2" height="1" fill="#E88A6E"/>
+                      <rect x="11" y="9" width="2" height="1" fill="#E88A6E"/>
+
+                      <!-- EMOTE 0: IDLE -->
+                      <g id="pip-face-idle">
+                        <rect x="5" y="7" width="1" height="2" fill="#1B221E"/>
+                        <rect x="10" y="7" width="1" height="2" fill="#1B221E"/>
+                        <rect x="7" y="9" width="2" height="1" fill="#1B221E"/>
+                      </g>
+
+                      <!-- EMOTE 1: PEEK / SIDE-EYE -->
+                      <g id="pip-face-peek" class="hidden">
+                        <rect x="4" y="6" width="1" height="2" fill="#1B221E"/>
+                        <rect x="9" y="6" width="1" height="2" fill="#1B221E"/>
+                        <rect x="7" y="9" width="2" height="1" fill="#1B221E"/>
+                      </g>
+
+                      <!-- EMOTE 2: HAPPY HOP -->
+                      <g id="pip-face-happy" class="hidden">
+                        <rect x="5" y="7" width="2" height="1" fill="#1B221E"/>
+                        <rect x="4" y="8" width="1" height="1" fill="#1B221E"/>
+                        <rect x="9" y="7" width="2" height="1" fill="#1B221E"/>
+                        <rect x="11" y="8" width="1" height="1" fill="#1B221E"/>
+                        <rect x="7" y="9" width="2" height="1" fill="#1B221E"/>
+                      </g>
+
+                      <!-- EMOTE 3: DRAMATIC WOBBLE -->
+                      <g id="pip-face-wobble" class="hidden">
+                        <rect x="5" y="7" width="1" height="2" fill="#1B221E"/>
+                        <rect x="10" y="7" width="1" height="2" fill="#1B221E"/>
+                        <rect x="7" y="8" width="2" height="2" fill="#1B221E"/>
+                      </g>
+
+                      <!-- Orange Legs with Dark Soles -->
+                      <rect x="4" y="13" width="2" height="1" fill="#DE8449"/>
+                      <rect x="4" y="14" width="2" height="1" fill="#1B221E"/>
+                      <rect x="10" y="13" width="2" height="1" fill="#DE8449"/>
+                      <rect x="10" y="14" width="2" height="1" fill="#1B221E"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HARDWARE CONTROL STRIP (ABOVE DASHED DIVIDER) -->
+          <div class="flex flex-wrap items-center justify-between gap-3 px-1 pt-4 pb-4 border-b-[3px] border-dashed border-ink/20">
+
+            <!-- LEFT SIDE: Crisp Unclipped 3-Row Speaker Grille + Glowing Green PWR LED -->
+            <div class="flex items-center gap-4">
+              <!-- Explicit 3-row x 8-col dot matrix so zero dots ever clip -->
+              <div class="grid grid-cols-8 gap-1.5 py-0.5" aria-hidden="true">
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+                <span class="w-1 h-1 rounded-full bg-ink/55"></span>
+              </div>
+
+              <!-- Clickable Glowing Green PWR LED -->
+              <button
+                type="button"
+                onclick="handlePowerBlink()"
+                class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-ink/5 transition-colors cursor-pointer"
+                title="Power LED"
+                aria-label="Toggle power LED blink"
+              >
+                <span id="pwr-led-dot" class="pwr-led w-3 h-3 rounded-full border-2 border-ink inline-block"></span>
+                <span class="font-mono text-[10px] font-bold tracking-widest text-ink/75">PWR</span>
+              </button>
+            </div>
+
+            <!-- RIGHT SIDE: POKE PIP Mechanical Keycap + Rotary TINT Dial -->
+            <div class="flex items-center gap-3.5">
+              <button
+                type="button"
+                onclick="handlePokePip('bezel_keycap')"
+                class="keycap-putty font-mono text-[11px] font-bold px-3.5 py-1.5 cursor-pointer"
+              >
+                POKE PIP 🌱
+              </button>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  id="crt-dial-btn"
+                  onclick="handleTurnDial()"
+                  class="w-9 h-9 rounded-full bg-putty border-[3px] border-ink shadow-[0_3px_0_#1C1C1A] flex items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+                  title="Cycle CRT phosphor tint"
+                  aria-label="Cycle CRT phosphor tint"
+                >
+                  <span class="w-1.5 h-3.5 bg-tangerine rounded-full block"></span>
+                </button>
+                <span class="font-mono text-[10px] font-bold tracking-widest text-ink/70">TINT</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BUILT-IN WAITLIST DECK (BOTTOM OF #hero-monitor) -->
+          <div class="pt-4">
+            <label for="hero-email-input" class="block font-mono text-[11px] font-bold tracking-widest text-ink/75 mb-2">
+              RESERVE YOUR MACOS SPOT
+            </label>
+
+            <form id="hero-waitlist-form" onsubmit="handleWaitlistSubmit(event, 'hero')" class="flex flex-col sm:flex-row gap-2.5" novalidate>
+              <input
+                type="email"
+                id="hero-email-input"
+                name="email"
+                required
+                onfocus="handleFormStart('hero')"
+                placeholder="you@domain.com"
+                aria-label="Email address for macOS beta waitlist"
+                class="flex-1 min-w-0 bg-[#FFFDF9] border-[3px] border-ink rounded-xl px-3.5 py-2.5 font-mono text-sm text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-tangerine"
+              />
+              <button
+                type="submit"
+                id="hero-submit-btn"
+                class="keycap-orange font-mono text-xs sm:text-[13px] font-bold tracking-wide px-5 py-2.5 shrink-0 cursor-pointer"
+              >
+                JOIN WAITLIST
+              </button>
+            </form>
+
+            <!-- Inline Error -->
+            <p id="hero-error-msg" class="hidden font-mono text-[11px] font-semibold text-tangerine mt-2">
+              Drop a valid email so Pip knows where to send your invite.
+            </p>
+
+            <!-- Inline Success State -->
+            <div id="hero-success-box" class="hidden bg-sproutLime/45 border-[3px] border-ink rounded-xl px-4 py-3">
+              <p id="hero-success-text" class="font-mono text-xs sm:text-[13px] font-bold text-ink">
+                You're on the list! Check your inbox for a note from Pip.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. SECTION 2: "How this little guy works"
+    ==================================================================== -->
+    <section class="mb-20 sm:mb-24">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <h2 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-ink">
+          How this little guy works
+        </h2>
+        <div class="retro-sticker bg-sprout text-ink font-mono text-[11px] font-bold px-3 py-1 rounded-sm rotate-2">
+          TOUCH_GRASS.EXE
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Card 1 -->
+        <div class="hardware-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-[11px] font-bold bg-ink text-putty inline-block px-2.5 py-1 rounded-md mb-4">
+              KEY 01
+            </div>
+            <h3 class="font-display font-bold text-xl text-ink mb-2">
+              Tell Pip the basics once
+            </h3>
+            <p class="text-sm sm:text-[15px] text-ink/85 leading-relaxed mb-6">
+              Drop in your budget, how far you're willing to go, what you enjoy, and your hard nos. Set it once and forget about prompting from scratch every weekend.
+            </p>
+          </div>
+          <div class="pt-3 border-t-2 border-ink/15 font-mono text-xs font-semibold text-ink/65">
+            one-time setup
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="hardware-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-[11px] font-bold bg-sprout text-ink border-2 border-ink inline-block px-2.5 py-1 rounded-md mb-4">
+              KEY 02
+            </div>
+            <h3 class="font-display font-bold text-xl text-ink mb-2">
+              Pip does the searching
+            </h3>
+            <p class="text-sm sm:text-[15px] text-ink/85 leading-relaxed mb-6">
+              While you're wrapping up work, Pip runs across open event spaces on the web and pulls out 2 or 3 solid things worth leaving the house for.
+            </p>
+          </div>
+          <div class="pt-3 border-t-2 border-ink/15 font-mono text-xs font-semibold text-ink/65">
+            open web -&gt; 2-3 picks
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="hardware-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-[11px] font-bold bg-tangerine text-white border-2 border-ink inline-block px-2.5 py-1 rounded-md mb-4">
+              KEY 03
+            </div>
+            <h3 class="font-display font-bold text-xl text-ink mb-2">
+              Hit 'Nah' to train it
+            </h3>
+            <p class="text-sm sm:text-[15px] text-ink/85 leading-relaxed mb-6">
+              Save what looks good and pass on what doesn't. Every time you reject a pick, Pip remembers and gets sharper for the next batch.
+            </p>
+          </div>
+          <div class="pt-3 border-t-2 border-ink/15 font-mono text-xs font-semibold text-ink/65">
+            learns your taste
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. SECTION 3: "Why I built Pip"
+    ==================================================================== -->
+    <section class="max-w-2xl mx-auto mb-14">
+      <div class="memo-card rounded-2xl p-6 sm:p-8 relative">
+        <h2 class="font-display font-bold text-2xl text-ink mb-4">
+          Why I built Pip
+        </h2>
+
+        <p class="text-base sm:text-[17px] text-ink/90 leading-relaxed mb-6">
+          Inspired by Clippy from the old desktop days, except this little guy actually wants you to close your laptop. Most cities have a hundred cool things happening every week, but by Friday evening you're way too tired to dig through five different apps just to pick one. So I built Pip to sit in the corner of my Mac, do the digging in the background, and hand me a few good excuses to get out of the house.
+        </p>
+
+        <div class="pt-4 border-t-[3px] border-dashed border-ink/20 flex items-center justify-between gap-3">
+          <div class="font-mono text-xs text-ink/75">
+            Built by
+            <a
+              id="builder-profile-link"
+              href="https://aditichoudhary.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="trackEvent('builder_link_click', { destination: 'aditichoudhary.com' })"
+              class="font-bold text-ink underline decoration-tangerine decoration-2 underline-offset-2 hover:text-tangerine transition-colors"
+            >
+              Aditi Choudhary
+            </a>
+          </div>
+
+          <!-- Tiny Pixel Pip Footer Icon -->
+          <svg class="pixel-art shrink-0" width="24" height="24" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="8" y="0" width="2" height="1" fill="#1B221E"/>
+            <rect x="7" y="1" width="2" height="2" fill="#5E9150"/>
+            <rect x="4" y="3" width="8" height="1" fill="#1B221E"/>
+            <rect x="3" y="4" width="10" height="8" fill="#95BE86"/>
+            <rect x="2" y="5" width="12" height="6" fill="#95BE86"/>
+            <rect x="1" y="5" width="1" height="6" fill="#1B221E"/>
+            <rect x="14" y="5" width="1" height="6" fill="#1B221E"/>
+            <rect x="3" y="12" width="10" height="1" fill="#1B221E"/>
+            <rect x="4" y="6" width="8" height="4" fill="#FCE6B4"/>
+            <rect x="5" y="7" width="1" height="2" fill="#1B221E"/>
+            <rect x="10" y="7" width="1" height="2" fill="#1B221E"/>
+            <rect x="7" y="9" width="2" height="1" fill="#1B221E"/>
+            <rect x="3" y="9" width="2" height="1" fill="#E88A6E"/>
+            <rect x="11" y="9" width="2" height="1" fill="#E88A6E"/>
+            <rect x="4" y="13" width="2" height="1" fill="#DE8449"/>
+            <rect x="10" y="13" width="2" height="1" fill="#DE8449"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       5. SCROLL-TRIGGERED STICKY BOTTOM WAITLIST BAR
+          Slides up the exact moment 60% of #hero-monitor scrolls past top.
+  ====================================================================== -->
+  <aside
+    id="sticky-bar"
+    aria-label="Sticky Waitlist Bar"
+    class="is-hidden fixed bottom-3 sm:bottom-4 inset-x-0 z-50 px-3 sm:px-4"
+  >
+    <div class="max-w-2xl mx-auto hardware-chassis rounded-2xl p-3">
+      <form id="sticky-waitlist-form" onsubmit="handleWaitlistSubmit(event, 'sticky')" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5" novalidate>
+        <div class="flex items-center gap-2 px-1 shrink-0">
+          <span class="pwr-led w-2.5 h-2.5 rounded-full border-2 border-ink inline-block"></span>
+          <span class="font-mono text-[11px] font-bold tracking-wider text-ink">GET PIP &middot; MACOS</span>
+        </div>
+
+        <input
+          type="email"
+          id="sticky-email-input"
+          name="email"
+          required
+          onfocus="handleFormStart('sticky')"
+          placeholder="you@domain.com"
+          aria-label="Email address for macOS beta waitlist"
+          class="flex-1 min-w-0 bg-[#FFFDF9] border-[3px] border-ink rounded-xl px-3.5 py-2 font-mono text-sm text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-tangerine"
+        />
+
+        <button
+          type="submit"
+          id="sticky-submit-btn"
+          class="keycap-orange font-mono text-xs font-bold tracking-wide px-4 py-2 shrink-0 cursor-pointer"
+        >
+          JOIN WAITLIST
+        </button>
+      </form>
+
+      <!-- Inline Error -->
+      <p id="sticky-error-msg" class="hidden font-mono text-[11px] font-semibold text-tangerine mt-1.5 px-1">
+        Drop a valid email so Pip knows where to send your invite.
+      </p>
+
+      <!-- Inline Success State -->
+      <div id="sticky-success-box" class="hidden bg-sproutLime/45 border-[3px] border-ink rounded-xl px-4 py-2.5">
+        <p id="sticky-success-text" class="font-mono text-xs font-bold text-ink text-center sm:text-left">
+          You're on the list! Check your inbox for a note from Pip.
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       GOOGLE APPS SCRIPT WIRING, INTERACTIVITY, 60% SCROLL TRIGGER & GA4
+  ====================================================================== -->
+  <script>
+    // ---------------------------------------------------------------------
+    // 1. GOOGLE APPS SCRIPT CONFIG
+    // Paste your deployed Google Apps Script Web App URL (ending in /exec).
+    // While left as the placeholder, the form simulates a smooth 450ms
+    // confirmation so you can test the UI immediately.
+    // ---------------------------------------------------------------------
+    const SITE_CONFIG = {
+      APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxJ94CT57814TcnRopq584jNiY2S8OsrXFq4ZRuNaGw1Ni1BfoQRkT4yeLeYLT-KDXa/exec',
+    };
+
+    // ---------------------------------------------------------------------
+    // 2. SILENT GA4 TRACKING HELPER (Zero visible UI)
+    // ---------------------------------------------------------------------
+    function trackEvent(name, params = {}) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', name, params);
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // 3. SUBTLE WEB AUDIO MECHANICAL KEYCAP CLICK (Zero external files)
+    // ---------------------------------------------------------------------
+    let audioCtx = null;
+
+    function playSoftClick(pitch = 520) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.035);
+
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.045);
+      } catch (_) {
+        // Fail silently if browser blocks audio
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // 4. PIP SPEECH BUBBLE, EMOTES & TEASER INTERACTIONS
+    // ---------------------------------------------------------------------
+    const PIP_LINES = [
+      { text: 'Hey. Close the spreadsheet.', emote: 'idle', anim: 'pip-hop' },
+      { text: 'I found 3 things you might actually leave the house for.', emote: 'peek', anim: 'pip-hop' },
+      { text: 'Still staring at your screen? Bold choice.', emote: 'wobble', anim: 'pip-wobble' },
+      { text: "Tell me what you hate once and I'll skip it next time.", emote: 'happy', anim: 'pip-hop' },
+      { text: "Join the list and I'll show you what I found.", emote: 'peek', anim: 'pip-hop' }
+    ];
+
+    let pipLineIndex = 0;
+
+    function updatePipSpeech(message) {
+      const bubble = document.getElementById('pip-speech-bubble');
+      if (!bubble) return;
+      bubble.textContent = message;
+      bubble.classList.remove('bubble-swap');
+      void bubble.offsetWidth;
+      bubble.classList.add('bubble-swap');
+    }
+
+    function setPipEmote(emoteName, animClass = '') {
+      ['idle', 'peek', 'happy', 'wobble'].forEach((face) => {
+        const el = document.getElementById(`pip-face-${face}`);
+        if (el) el.classList.toggle('hidden', face !== emoteName);
+      });
+
+      const spriteBtn = document.getElementById('pip-sprite-btn');
+      if (spriteBtn && animClass) {
+        spriteBtn.classList.remove('pip-idle', 'pip-hop', 'pip-wobble');
+        void spriteBtn.offsetWidth;
+        spriteBtn.classList.add(animClass);
+        setTimeout(() => {
+          spriteBtn.classList.remove('pip-hop', 'pip-wobble');
+          spriteBtn.classList.add('pip-idle');
+        }, 580);
+      }
+    }
+
+    function handlePokePip(source) {
+      playSoftClick(560);
+      pipLineIndex = (pipLineIndex + 1) % PIP_LINES.length;
+      const next = PIP_LINES[pipLineIndex];
+      updatePipSpeech(next.text);
+      setPipEmote(next.emote, next.anim);
+      trackEvent('pip_poked', { source, line_index: pipLineIndex });
+    }
+
+    function handleTeaserClick() {
+      playSoftClick(600);
+      updatePipSpeech('Nice try! Join the list to peek inside.');
+      setPipEmote('peek', 'pip-wobble');
+      trackEvent('crt_teaser_clicked', { action: 'hidden_picks_pill' });
+    }
+
+    function handleLaterClick() {
+      playSoftClick(380);
+      updatePipSpeech("Fine, I'll just sit here and wait.");
+      setPipEmote('wobble', 'pip-wobble');
+      trackEvent('crt_teaser_clicked', { action: 'later_link' });
+    }
+
+    // ---------------------------------------------------------------------
+    // 5. POWER LED BLINK & ROTARY CRT PHOSPHOR TINT DIAL
+    // ---------------------------------------------------------------------
+    function handlePowerBlink() {
+      playSoftClick(340);
+      const led = document.getElementById('pwr-led-dot');
+      const screen = document.getElementById('crt-screen');
+      if (!led || !screen) return;
+
+      led.classList.add('pwr-led-off');
+      screen.classList.add('crt-flicker');
+
+      setTimeout(() => {
+        led.classList.remove('pwr-led-off');
+        screen.classList.remove('crt-flicker');
+        updatePipSpeech('Still awake! Ready when you are.');
+        setPipEmote('happy', 'pip-hop');
+      }, 180);
+    }
+
+    const CRT_MODES = [
+      { className: 'crt-mode-forest', label: 'FOREST GREEN' },
+      { className: 'crt-mode-amber', label: 'WARM AMBER' },
+      { className: 'crt-mode-mint', label: 'MINT CRT' }
+    ];
+    let crtModeIdx = 0;
+    let dialAngle = 0;
+
+    function handleTurnDial() {
+      playSoftClick(420);
+      const screen = document.getElementById('crt-screen');
+      const dial = document.getElementById('crt-dial-btn');
+      const label = document.getElementById('crt-mode-label');
+
+      screen.classList.remove(CRT_MODES[crtModeIdx].className);
+      crtModeIdx = (crtModeIdx + 1) % CRT_MODES.length;
+      dialAngle += 45;
+
+      screen.classList.add(CRT_MODES[crtModeIdx].className);
+      dial.style.transform = `rotate(${dialAngle}deg)`;
+      label.textContent = CRT_MODES[crtModeIdx].label;
+
+      trackEvent('crt_dial_turned', { mode: CRT_MODES[crtModeIdx].label });
+    }
+
+    // ---------------------------------------------------------------------
+    // 6. SCROLL-TRIGGERED STICKY BOTTOM WAITLIST BAR (EXACT 60% THRESHOLD)
+    //    requestAnimationFrame-throttled scroll + resize listener on #hero-monitor
+    // ---------------------------------------------------------------------
+    const heroMonitor = document.getElementById('hero-monitor');
+    const stickyBar = document.getElementById('sticky-bar');
+    let scrollTicking = false;
+
+    function updateStickyVisibility() {
+      scrollTicking = false;
+      if (!heroMonitor || !stickyBar) return;
+
+      const rect = heroMonitor.getBoundingClientRect();
+      const passedSixtyPercent = -rect.top >= rect.height * 0.6;
+
+      if (passedSixtyPercent) {
+        stickyBar.classList.remove('is-hidden');
+        stickyBar.classList.add('is-visible');
+      } else {
+        stickyBar.classList.remove('is-visible');
+        stickyBar.classList.add('is-hidden');
+      }
+    }
+
+    function onScrollOrResize() {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        window.requestAnimationFrame(updateStickyVisibility);
+      }
+    }
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    window.addEventListener('DOMContentLoaded', updateStickyVisibility);
+
+    // ---------------------------------------------------------------------
+    // 7. SYNCED WAITLIST FORMS (GOOGLE APPS SCRIPT EXCLUSIVE)
+    // ---------------------------------------------------------------------
+    const startedLocations = new Set();
+
+    function handleFormStart(location) {
+      if (!startedLocations.has(location)) {
+        startedLocations.add(location);
+        trackEvent('waitlist_form_start', { cta_location: location });
+      }
+    }
+
+    function showConfirmedStateBoth(message) {
+      const heroForm = document.getElementById('hero-waitlist-form');
+      const heroError = document.getElementById('hero-error-msg');
+      const heroBox = document.getElementById('hero-success-box');
+      const heroText = document.getElementById('hero-success-text');
+
+      const stickyForm = document.getElementById('sticky-waitlist-form');
+      const stickyError = document.getElementById('sticky-error-msg');
+      const stickyBox = document.getElementById('sticky-success-box');
+      const stickyText = document.getElementById('sticky-success-text');
+
+      heroForm.classList.add('hidden');
+      heroError.classList.add('hidden');
+      heroText.textContent = message;
+      heroBox.classList.remove('hidden');
+
+      stickyForm.classList.add('hidden');
+      stickyError.classList.add('hidden');
+      stickyText.textContent = message;
+      stickyBox.classList.remove('hidden');
+
+      updatePipSpeech("Woohoo! You're on the list.");
+      setPipEmote('happy', 'pip-hop');
+    }
+
+    async function handleWaitlistSubmit(event, source) {
+      event.preventDefault();
+      playSoftClick(480);
+
+      const isHero = source === 'hero';
+      const inputEl = document.getElementById(isHero ? 'hero-email-input' : 'sticky-email-input');
+      const errorEl = document.getElementById(isHero ? 'hero-error-msg' : 'sticky-error-msg');
+      const btnEl = document.getElementById(isHero ? 'hero-submit-btn' : 'sticky-submit-btn');
+
+      const email = inputEl.value.trim();
+      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      if (!validEmail) {
+        errorEl.textContent = 'Drop a valid email so Pip knows where to send your invite.';
+        errorEl.classList.remove('hidden');
+        inputEl.focus();
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+      btnEl.disabled = true;
+      btnEl.textContent = 'SAVING...';
+
+      let successMessage = "You're on the list! Check your inbox for a note from Pip.";
+
+      try {
+        if (SITE_CONFIG.APPS_SCRIPT_URL.startsWith('https://script.google.com/')) {
+          const res = await fetch(SITE_CONFIG.APPS_SCRIPT_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ email, source })
+          });
+          const data = await res.json();
+
+          if (!data.ok) {
+            throw new Error(data.error || 'Submission failed');
+          }
+
+          if (data.duplicate && data.spot) {
+            successMessage = `You're already on Pip's list (spot #${data.spot})!`;
+          } else if (data.spot) {
+            successMessage = `You're spot #${data.spot} on the list! Check your inbox for Pip's note.`;
+          }
+        } else {
+          // Smooth preview fallback when APPS_SCRIPT_URL is still the placeholder
+          await new Promise((resolve) => setTimeout(resolve, 450));
+        }
+
+        try {
+          localStorage.setItem('sidequest_pip_waitlist_msg', successMessage);
+        } catch (_) {}
+
+        showConfirmedStateBoth(successMessage);
+        trackEvent('waitlist_signup', { cta_location: source });
+      } catch (err) {
+        btnEl.disabled = false;
+        btnEl.textContent = 'JOIN WAITLIST';
+        errorEl.textContent = 'Something hiccuped while saving. Give it one more try.';
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    // Restore confirmed state if visitor already signed up
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedMsg = localStorage.getItem('sidequest_pip_waitlist_msg');
+        if (savedMsg) {
+          showConfirmedStateBoth(savedMsg);
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
